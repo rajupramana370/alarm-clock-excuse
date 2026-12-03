@@ -8,12 +8,15 @@ The excuse is a self-deprecating twist on the snooze button: the
 alarm clock admits it hit snooze on itself, because even clocks
 need five more minutes. It is on subject (an alarm clock failing
 to wake its owner), fresh (the clock is the one snoozing, not the
-owner), and tight enough to land in one read.
+owner), and tight enough to land in one read. The line is also
+guarded against non-printable characters, so control characters
+can never slip into the judged text.
 """
 
 import os
 
 LINE = "I hit snooze on myself. Even clocks need five more minutes."
+MAX_CHARS = 100
 
 
 def write_entry() -> str:
@@ -33,10 +36,13 @@ def write_entry() -> str:
 def main() -> None:
     # The gate only judges lines of 1 to 100 characters; fail loudly
     # here rather than silently submitting an invalid entry.
-    assert 1 <= len(LINE) <= 100, f"line is {len(LINE)} chars, gate wants 1-100"
+    assert 1 <= len(LINE) <= MAX_CHARS, f"line is {len(LINE)} chars, gate wants 1-{MAX_CHARS}"
     # The gate reads one text: a newline inside the line would split it,
     # so refuse one here rather than submitting a broken entry.
     assert "\n" not in LINE and "\r" not in LINE, "line must be a single line"
+    # The judged text must contain only printable characters: a stray
+    # control character would corrupt what the gate reads.
+    assert LINE.isprintable(), "line must contain only printable characters"
     path = write_entry()
     # Read the file back and verify the gate sees exactly what we wrote:
     # one line, UTF-8, non-blank, within the 100-character limit, and the
